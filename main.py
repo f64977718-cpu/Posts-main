@@ -18,7 +18,7 @@ load_dotenv()
 app = Flask(__name__)
 
 
-app.logger.setLevel("info")
+app.logger.setLevel("INFO")
 
 
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("SQLALCHEMY_URI")
