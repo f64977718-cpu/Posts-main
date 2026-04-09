@@ -16,6 +16,11 @@ from forms import SignIn, SignUp, PostForm
 load_dotenv()
 
 app = Flask(__name__)
+
+
+app.logger.setLevel("info")
+
+
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("SQLALCHEMY_URI")
 # app.config["CACHE_TYPE"] = "SimpleCache"
 # app.config["CACHE_DEFAULT_TIMEOUT"] = 10
@@ -52,6 +57,7 @@ login_manager.init_app(app)
 # @cache.cached(timeout=15, key_prefix="posts_")
 def get_current_user(id: int):
     print("Робимо запит до бази даних...")
+    app.logger.info("пішов запит до бази данних...")
     return User.query.filter_by(id=id).first()
 
 
@@ -63,6 +69,7 @@ def sign_up():
         user = User.query.filter_by(username=username).first()
         if user:
             flash(f"Користувач з логіном '{username}' вже існує")
+            app.logger.warning(f"Користувач '{username}' вже є...")
             return redirect(url_for("sign_up"))
 
         user = User(
@@ -88,6 +95,8 @@ def sign_in():
         user: User = User.query.filter_by(username=username).first()
         if not user or not user.is_verify_password(password) or not user.is_active:
             flash("Логін або пароль невірні")
+            flash("Користувача з логіном 'username' успішно зареєстровано")
+            app.logger.info(f"'{username}' зареєструвався")
             return redirect(url_for("sign_in"))
 
         login_user(user)
